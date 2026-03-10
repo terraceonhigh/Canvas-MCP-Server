@@ -7,10 +7,15 @@
   "scripts": {
     "build": "tsc",
     "start": "node dist/index.js",
-    "dev": "ts-node --esm src/index.ts"
+    "start:agent": "node dist/agent.js",
+    "dev": "ts-node --esm src/index.ts",
+    "dev:agent": "ts-node --esm src/agent.ts"
   },
   "dependencies": {
+    "@ai-sdk/anthropic": "^1.0.0",
+    "@ai-sdk/openai": "^1.0.0",
     "@modelcontextprotocol/sdk": "^1.0.0",
+    "ai": "^4.0.0",
     "dotenv": "^16.0.0",
     "zod": "^3.22.0"
   },
