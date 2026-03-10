@@ -18,5 +18,20 @@ RUN npm ci --omit=dev
 
 COPY --from=builder /app/dist ./dist
 
-# MCP communicates over stdio; keep stdin open with `docker run -i`
-CMD ["node", "dist/index.js"]
+# ── Transport selection ───────────────────────────────────────────────────────
+# Default: stdio (for Claude Desktop / Claude Code / n8n local).
+#   docker run -i canvas-mcp
+#
+# HTTP (for serverless / cloud deployments):
+#   docker run -e MCP_TRANSPORT=http -p 3000:3000 canvas-mcp
+#
+# The HTTP server also honours PORT (default 3000).
+# ─────────────────────────────────────────────────────────────────────────────
+
+ENV MCP_TRANSPORT=stdio
+
+CMD if [ "$MCP_TRANSPORT" = "http" ]; then \
+      node dist/http.js; \
+    else \
+      node dist/index.js; \
+    fi
