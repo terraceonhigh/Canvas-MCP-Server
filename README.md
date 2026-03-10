@@ -18,7 +18,7 @@ This server is **read-only**. It surfaces Canvas data; it never writes, drafts, 
 
 ## Prerequisites
 
-- Node.js 18 or higher
+- Node.js 18 or higher (or Docker — see below)
 - A UBC Canvas personal access token (see below)
 
 ---
@@ -71,6 +71,44 @@ echo '{"jsonrpc":"2.0","method":"initialize","params":{"protocolVersion":"2024-1
 | `list_announcements` | Recent announcements from one or more courses (default: last 14 days) |
 | `list_upcoming` | Unified calendar view of upcoming assignment due dates across all courses |
 | `get_submission` | Your submission status for an assignment: score, grade, late/missing flags |
+
+---
+
+## Docker
+
+You can run the server in a container instead of installing Node.js locally.
+
+```bash
+# Build the image
+docker build -t canvas-mcp .
+
+# Verify your token (one-shot test)
+echo '{"jsonrpc":"2.0","method":"initialize","params":{"protocolVersion":"2024-11-05","capabilities":{},"clientInfo":{"name":"test","version":"1.0"}},"id":1}' \
+  | docker run --rm -i \
+    -e CANVAS_TOKEN=your_token_here \
+    -e CANVAS_BASE_URL=https://ubc.instructure.com/api/v1 \
+    canvas-mcp
+```
+
+The container reads MCP messages from stdin and writes responses to stdout, so always pass `-i` to `docker run`. Never use `-t` (TTY), as it would corrupt the binary stdio stream.
+
+### Claude Desktop with Docker
+
+```json
+{
+  "mcpServers": {
+    "canvas": {
+      "command": "docker",
+      "args": [
+        "run", "--rm", "-i",
+        "-e", "CANVAS_TOKEN=your_token_here",
+        "-e", "CANVAS_BASE_URL=https://ubc.instructure.com/api/v1",
+        "canvas-mcp"
+      ]
+    }
+  }
+}
+```
 
 ---
 
