@@ -74,6 +74,59 @@ echo '{"jsonrpc":"2.0","method":"initialize","params":{"protocolVersion":"2024-1
 
 ---
 
+## Fresh Ubuntu Setup (Docker)
+
+Follow these three steps on a brand-new Ubuntu machine. No Node.js installation needed.
+
+### Step 1 — Install Docker Engine
+
+```bash
+sudo apt-get update
+sudo apt-get install -y ca-certificates curl
+sudo install -m 0755 -d /etc/apt/keyrings
+sudo curl -fsSL https://download.docker.com/linux/ubuntu/gpg -o /etc/apt/keyrings/docker.asc
+sudo chmod a+r /etc/apt/keyrings/docker.asc
+echo "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/docker.asc] \
+  https://download.docker.com/linux/ubuntu $(. /etc/os-release && echo "$VERSION_CODENAME") stable" \
+  | sudo tee /etc/apt/sources.list.d/docker.list > /dev/null
+sudo apt-get update
+sudo apt-get install -y docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
+```
+
+Allow running Docker without `sudo`:
+
+```bash
+sudo usermod -aG docker $USER
+newgrp docker           # apply group change in current shell without logging out
+docker run hello-world  # confirm Docker is working
+```
+
+### Step 2 — Clone the repo and set your token
+
+```bash
+git clone https://github.com/terraceonhigh/Canvas-MCP-Server.git
+cd Canvas-MCP-Server
+cp .env.example .env
+nano .env   # paste your CANVAS_TOKEN value
+```
+
+### Step 3 — Build the image and verify
+
+```bash
+docker build -t canvas-mcp .
+
+# Smoke-test: should print a valid JSON-RPC response to stdout
+echo '{"jsonrpc":"2.0","method":"initialize","params":{"protocolVersion":"2024-11-05","capabilities":{},"clientInfo":{"name":"test","version":"1.0"}},"id":1}' \
+  | docker run --rm -i \
+    -e CANVAS_TOKEN=$(grep CANVAS_TOKEN .env | cut -d= -f2) \
+    -e CANVAS_BASE_URL=https://ubc.instructure.com/api/v1 \
+    canvas-mcp
+```
+
+> The token is read from `.env` only for this test command and passed via `-e` at runtime — it is never baked into the image.
+
+---
+
 ## Docker
 
 You can run the server in a container instead of installing Node.js locally.
